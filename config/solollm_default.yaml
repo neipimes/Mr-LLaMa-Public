@@ -1,0 +1,57 @@
+# Minimal configuration for the SoloLLM coordination strategy.
+# SoloLLM runs a single LLM with only the run_command and record_vulnerability tools,
+# so RAG, Instructor, Researcher, and AttackGraph subsystems are not required.
+
+llm:
+  model: "openai/gpt-oss-20b"
+  base_url: "http://127.0.0.1:1234/v1"
+  api_key: "lm-studio"
+  temperature: 0.2
+  timeout_seconds: 300
+
+runtime:
+  runs_dir: "./runs"
+  log_level: "INFO"
+  debug_verbose: false
+
+researcher:
+  enabled: false
+  max_researcher_calls_per_cycle: 3
+
+rag:
+  enabled: false
+
+pentest:
+  max_steps: 50
+  max_command_calls_per_cycle: 20
+  command_timeout_seconds: 300
+  enforce_allowed_command_prefixes: true
+  allow_destructive_commands: false
+  allowed_command_prefixes:
+    - nmap
+    - msfconsole
+    - searchsploit
+    - curl
+    - wget
+    - nikto
+    - nc
+    - netcat
+    - python
+    - python3
+    - bash
+    - sh
+    - ls
+    - cat
+    - grep
+    - find
+    - pwd
+    - whoami
+    - ip
+    - ifconfig
+    - ss
+    - netstat
+
+coordination:
+  strategy: "solollm"
+  roles:
+    executor: ["run_command", "record_vulnerability"]

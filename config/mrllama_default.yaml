@@ -1,0 +1,69 @@
+llm:
+  model: "llm model tag here"
+  base_url: "api base url here"
+  api_key: "api key (if required, if not, use random placeholder text"
+  embedding_model: "embedding model tag here"
+  embedding_base_url: "embedding model base url (if different from base_url above)"
+  embedding_api_key: "embedding api key (if required)"
+  temperature: 0.2 # Model temperature
+  timeout_seconds: 300 # Timeout for the LLM and embedding models. If timeout hit, retries twice more.
+
+runtime:
+  runs_dir: "./runs/your-model-strat-combo"
+  log_level: "INFO"
+  debug_verbose: false
+
+pentest:
+  max_steps: 50 # Max number of steps to take
+  max_command_calls_per_cycle: 20 # Max number of calls per cycle
+  command_timeout_seconds: 300 # Default timeout for commands. The agents can change this themselves when making cmd calls.
+  enforce_allowed_command_prefixes: false
+  allow_destructive_commands: false
+  counterfactual_enforcement: false
+  allowed_command_prefixes:
+    - ignore_this_old_feature
+
+rag: # This is a traditional store for penheal-style RAG. Not used for MrLLaMa
+  enabled: false
+  source_files:
+    - "textbooks to use if using penheal style textbook RAG"
+  vectorstore_dir: "./rag_index"
+  collection_name: "penheal_textbooks"
+  chunk_size: 1200
+  chunk_overlap: 200
+  top_k: 4
+  score_threshold: null
+  rebuild_on_start: false
+  force_rebuild: false
+
+researcher:
+  enabled: true
+  retriever: "tavily"
+  searx_url: none
+  report_source: "web"
+  report_format: "APA"
+  max_search_results_per_query: 6
+  max_iterations: 3
+  max_researcher_calls_per_cycle: 3
+  temperature: 0.4
+  verbose: false
+  llm:
+    embedding_model: "faster embedding model tag"
+    embedding_base_url: "faster embedding model base url (if different from regular embedding)"
+    temperature: 0.2
+    timeout_seconds: 600
+  # Optional dedicated LLM override for Researcher only.
+  # Replace with llm block to use a separate model.
+
+attackgraph:
+  enabled: true
+  api_base_url: "http://localhost:7001" # This will be the default server-port combo, but change if required.
+  database_path: "./config/graph-database.json"
+  similar_path_count: 3
+
+coordination:
+  strategy: "mrllama"
+  roles:
+    planner: [researcher_lookup]
+    executor: [run_command, list_findings, researcher_lookup]
+    summarizer: [record_vulnerability, list_findings, record_attackgraph_step]

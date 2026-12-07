@@ -1,0 +1,2 @@
+This is an additional prompt that will be appended to the Planner's system prompt if the command line option is set and this file is
+quoted, or if the option is set in the config file.

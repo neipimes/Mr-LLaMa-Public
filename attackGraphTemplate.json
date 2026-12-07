@@ -1,0 +1,19 @@
+[
+    {
+        "machineName": "",
+        "walkthroughAuthor": "",
+        "nodes": [
+            {
+                "nodeID": "",
+                "stage": "",
+                "desc": "",
+                "tools": [""],
+                "commands": [""],
+                "outcome": ""
+            }
+        ],
+        "edges": [
+            ["", ""]
+        ]
+    }
+]

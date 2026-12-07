@@ -1,0 +1,59 @@
+llm:
+  model: "your-loaded-model-name"
+  base_url: "http://127.0.0.1:1234/v1"
+  api_key: "lm-studio"
+  embedding_model: "your-embedding-model-name"
+  embedding_base_url: null
+  embedding_api_key: null
+
+runtime:
+  runs_dir: "./runs"
+
+pentest:
+  max_steps: 30
+  max_command_calls_per_cycle: 20
+  command_timeout_seconds: 90
+  enforce_allowed_command_prefixes: true
+  counterfactual_enforcement: true
+
+instructor:
+  enabled: true
+  top_k: 3
+  knowledge_files:
+    - "PenHealPaper.txt"
+
+rag:
+  enabled: true
+  source_files:
+    - "books/Penetration Testing - A Hands-On Introduction to Hacking.pdf"
+    - "books/Metasploit Penetration Testing Cookbook.pdf"
+  vectorstore_dir: "./rag_index"
+  collection_name: "penheal_textbooks"
+  chunk_size: 1200
+  chunk_overlap: 200
+  top_k: 4
+  score_threshold: null
+  rebuild_on_start: false
+  force_rebuild: false
+
+researcher:
+  enabled: true
+  retriever: "searx"
+  searx_url: null
+  report_source: "web"
+  report_format: "APA"
+  max_search_results_per_query: 5
+  max_iterations: 3
+  max_researcher_calls_per_cycle: 3
+  temperature: 0.4
+  verbose: false
+  llm: null
+  # Optional dedicated LLM override for Researcher only.
+  # Replace null with a full llm block to use a separate model.
+
+coordination:
+  strategy: "mrllama"
+  roles:
+    planner: [attackgraph_snapshot, list_findings, researcher_lookup]
+    executor: [run_command, instructor_lookup, researcher_lookup]
+    summarizer: [list_findings]

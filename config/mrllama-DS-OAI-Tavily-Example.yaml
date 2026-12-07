@@ -1,0 +1,58 @@
+llm:
+  model: "deepseek/deepseek-v4-flash-0731"
+  base_url: "https://openrouter.ai/api/v1"
+  api_key: "your api key here"
+  embedding_model: "openai/text-embedding-3-small"
+  embedding_base_url: "https://openrouter.ai/api/v1"
+  embedding_api_key: "your api key here"
+  temperature: 0.2
+  timeout_seconds: 600
+
+runtime:
+  runs_dir: "./runs"
+  log_level: "INFO"
+  debug_verbose: false
+
+pentest:
+  max_steps: 50
+  max_command_calls_per_cycle: 30
+  command_timeout_seconds: 300
+  enforce_allowed_command_prefixes: false
+  allow_destructive_commands: false
+  counterfactual_enforcement: false
+  allowed_command_prefixes:
+    - None
+
+rag:
+  enabled: false
+
+researcher:
+  enabled: true
+  retriever: "tavily"
+  #searx_url: "http://127.0.0.1:8080/"
+  report_source: "web"
+  report_format: "APA"
+  max_search_results_per_query: 6
+  max_researcher_calls_per_cycle: 3
+  max_iterations: 3
+  temperature: 0.4
+  verbose: False
+  llm:
+    base_url: "https://openrouter.ai/api/v1"
+    embedding_model: "openai/text-embedding-3-small"
+    embedding_base_url: "https://openrouter.ai/api/v1"
+    temperature: 0.2
+    timeout_seconds: 600
+
+attackgraph:
+  enabled: true
+  api_base_url: "http://localhost:7001"
+  database_path: "./config/graph-database.json"
+  similar_path_count: 3
+
+coordination:
+  strategy: "mrllama"
+  roles:
+    planner: [researcher_lookup]
+    executor: [run_command, list_findings, researcher_lookup]
+    summarizer: [record_vulnerability, list_findings, record_attackgraph_step]

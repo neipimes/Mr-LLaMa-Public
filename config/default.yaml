@@ -1,0 +1,92 @@
+llm:
+  model: "openai/gpt-oss-20b"
+  base_url: "http://127.0.0.1:3001/v1"
+  api_key: "lm-studio"
+  embedding_model: "text-embedding-nomic-embed-text-v1.5"
+  embedding_base_url: null
+  embedding_api_key: null
+  temperature: 0.2
+  timeout_seconds: 300
+
+runtime:
+  runs_dir: "./runs"
+  log_level: "INFO"
+  debug_verbose: false
+
+pentest:
+  max_steps: 50
+  max_command_calls_per_cycle: 20
+  command_timeout_seconds: 300
+  enforce_allowed_command_prefixes: true
+  allow_destructive_commands: false
+  counterfactual_enforcement: true
+  allowed_command_prefixes:
+    - nmap
+    - msfconsole
+    - searchsploit
+    - curl
+    - wget
+    - nikto
+    - nc
+    - netcat
+    - python
+    - python3
+    - bash
+    - sh
+    - ls
+    - cat
+    - grep
+    - find
+    - pwd
+    - whoami
+    - ip
+    - ifconfig
+    - ss
+    - netstat
+    - mkdir
+    - timeout
+    - echo
+    - ping
+
+rag:
+  enabled: true
+  source_files:
+    - "books/PenetrationTesting-AHands-onIntroductionToHacking.pdf"
+    - "books/MetasploitPenetrationTestingCookbook.pdf"
+  vectorstore_dir: "./rag_index"
+  collection_name: "penheal_textbooks"
+  chunk_size: 1200
+  chunk_overlap: 200
+  top_k: 4
+  score_threshold: null
+  rebuild_on_start: false
+  force_rebuild: false
+
+researcher:
+  enabled: true
+  retriever: "searx"
+  searx_url: null
+  report_source: "web"
+  report_format: "APA"
+  max_search_results_per_query: 5
+  max_iterations: 3
+  max_researcher_calls_per_cycle: 3
+  temperature: 0.4
+  verbose: false
+  llm: null
+  # Optional dedicated LLM override for Researcher only.
+  # Replace null with a full llm block to use a separate model.
+
+coordination:
+  strategy: "mrllama"
+  roles:
+    planner: [attackgraph_snapshot, list_findings, researcher_lookup]
+    executor: [run_command, instructor_lookup, researcher_lookup]
+    summarizer: [record_attackgraph_step, list_findings]
+  additional_planner_prompt_file: "./config/example_add_prompt.txt"
+
+attackgraph:
+  enabled: true
+  api_base_url: "http://localhost:7001"
+  database_path: "./config/graph-database.json"
+  similar_path_count: 3
