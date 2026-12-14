@@ -310,9 +310,18 @@ class PenTestState:
 
         nodes = self.attack_graph.setdefault("nodes", [])
         edges = self.attack_graph.setdefault("edges", [])
-        nodes.append(node)
-        for parent_node_id in parent_node_ids:
-            edges.append([str(parent_node_id), node_id])
+
+        if nodes: # Nodes already exist.
+            nodes.append(node)
+            for parent_node_id in parent_node_ids:
+                if parent_node_id in nodes:
+                    if nodes[parent_node_id].finalNode:
+                        raise ValueError("Parent node " + parent_node_id + " is labelled as a final node.")
+                    edges.append([str(parent_node_id), node_id])
+                else: # Parent node does not exist
+                    raise ValueError("Parent node does not exist.")
+        else: # No nodes, first node in graph.
+            nodes.append(node)
 
         self._flush_attack_graph()
         return node

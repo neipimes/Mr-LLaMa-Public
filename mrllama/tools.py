@@ -746,19 +746,24 @@ def build_tools(runtime: ToolRuntime):
                     "final_node": final_node,
                 },
             )
-
-        node = runtime.state.add_attack_graph_node(
-            stage=stage,
-            desc=desc,
-            tools=tools,
-            services=services,
-            commands=commands,
-            outcome=outcome,
-            parent_node_ids=parent_node_ids,
-            outcome_success=outcome_success,
-            final_node=final_node,
-        )
-        output = json.dumps(node, indent=2)
+        try:
+            node = runtime.state.add_attack_graph_node(
+                stage=stage,
+                desc=desc,
+                tools=tools,
+                services=services,
+                commands=commands,
+                outcome=outcome,
+                parent_node_ids=parent_node_ids,
+                outcome_success=outcome_success,
+                final_node=final_node,
+            )
+            output = json.dumps(node, indent=2)
+        except ValueError as e:
+            if runtime.logger:
+                runtime.logger.log_tool_call_error("record_attackgraph_step", str(e))
+            output = json.dumps("ERROR: " + str(e))
+        
         if runtime.logger:
             runtime.logger.log_tool_call_end("record_attackgraph_step", output)
         return output
